@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Quote Generator — Roofing Demo</title>
+<style>
+  :root { --ink:#14212b; --muted:#5c6b77; --line:#dce3e9; --navy:#123b5d; --gold:#f4b942; --bg:#f3f6f8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:1120px; margin:0 auto; padding:28px 20px 50px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+  .brand { display:flex; gap:12px; align-items:center; font-weight:750; letter-spacing:.01em; }
+  .logo { width:38px; height:38px; border-radius:10px; background:var(--navy); color:#fff; display:grid; place-items:center; font-weight:800; }
+  .demo-tag { font-size:12px; background:#fff3d7; color:#71510d; padding:6px 10px; border-radius:999px; border:1px solid #f0dbaa; }
+  .grid { display:grid; grid-template-columns:1fr 1.08fr; gap:22px; align-items:start; }
+  .card { background:white; border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 28px rgba(20,33,43,.06); }
+  .pad { padding:24px; }
+  h1 { font-size:22px; line-height:1.2; margin:0 0 6px; }
+  p.sub { color:var(--muted); margin:0 0 18px; font-size:14px; }
+  label { display:block; font-weight:650; font-size:13px; margin:14px 0 6px; }
+  textarea { width:100%; min-height:128px; resize:vertical; border:1px solid #cbd6df; border-radius:10px; padding:12px 13px; font:inherit; font-size:14px; line-height:1.5; background:#fbfdfe; }
+  .row { display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  button { border:0; background:var(--navy); color:white; font:inherit; font-weight:650; padding:12px 18px; border-radius:10px; cursor:pointer; }
+  button:hover { background:#0c2b45; }
+  button.ghost { background:transparent; color:var(--navy); border:1px solid #c5d2dc; }
+  .status { font-size:13px; color:#1f7a4d; margin-top:12px; min-height:18px; }
+  .list { margin-top:18px; border-top:1px solid var(--line); padding-top:16px; }
+  .list table { width:100%; border-collapse:collapse; font-size:13px; }
+  .list td { padding:7px 4px; border-bottom:1px dashed #e3eaef; vertical-align:top; }
+  .list td:last-child { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .list small { color:var(--muted); }
+  .quote-paper { padding:30px 32px; position:relative; }
+  .paper-head { display:flex; justify-content:space-between; gap:16px; border-bottom:3px solid var(--navy); padding-bottom:14px; }
+  .paper-head .co { font-weight:800; font-size:18px; color:var(--navy); }
+  .paper-head .small { font-size:11px; color:var(--muted); line-height:1.5; }
+  .paper-head .right { text-align:right; font-size:11px; color:var(--muted); line-height:1.5; }
+  .quote-title { font-size:26px; font-weight:800; letter-spacing:.02em; margin:22px 0 4px; }
+  .quote-for { font-size:12px; color:var(--muted); margin-bottom:16px; }
+  .qtable { width:100%; border-collapse:collapse; font-size:13px; }
+  .qtable th { text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--line); padding:8px 4px; }
+  .qtable th:last-child, .qtable td:last-child { text-align:right; }
+  .qtable td { padding:9px 4px; border-bottom:1px solid #eef2f5; vertical-align:top; }
+  .qtable td.num { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .qtable small { display:block; color:var(--muted); font-size:11px; margin-top:2px; }
+  .totals { margin:14px 0 0 auto; width:300px; font-size:13px; }
+  .totals .line { display:flex; justify-content:space-between; padding:5px 0; }
+  .totals .grand { border-top:2px solid var(--navy); margin-top:6px; padding-top:10px; font-size:17px; font-weight:800; }
+  .totals .pay { color:var(--muted); font-size:12px; padding:3px 0; }
+  .terms { margin-top:20px; background:#f7fafc; border-radius:10px; padding:14px 16px; font-size:11.5px; color:#3e4d59; line-height:1.55; }
+  .terms b { color:var(--ink); }
+  .follow { margin-top:16px; padding:14px 16px; background:#eff7f2; border:1px solid #cfe7d9; border-radius:12px; font-size:13px; line-height:1.55; }
+  .follow .tag { font-size:11px; font-weight:750; color:#1f7a4d; letter-spacing:.05em; text-transform:uppercase; display:block; margin-bottom:4px; }
+  .stamp { display:inline-block; font-size:11px; font-weight:700; color:#8a5a00; background:#fff3d7; border:1px solid #f0dbaa; padding:4px 8px; border-radius:6px; margin-top:8px; }
+  .note { font-size:11.5px; color:#7b8a95; margin-top:10px; line-height:1.5; }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  @media print { body { background:white; } .wrap { max-width:1fr; padding:0; } header, .left { display:none; } .grid { display:block; } .right .card { border:0; box-shadow:none; } .demo-tag { display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">Q</div> QuoteDraft <span style="font-weight:400;color:var(--muted);font-size:13px;">for small trade businesses</span></div>
+    <div class="demo-tag">Demo — sample price list, not a real quote</div>
+  </header>
+  <div class="grid">
+    <section class="card pad left">
+      <h1>Paste the customer's message.</h1>
+      <p class="sub">Your price list is already loaded. QuoteDraft drafts the quote — you check it and send it.</p>
+      <label for="inquiry">Customer inquiry</label>
+      <textarea id="inquiry">Hi, we need a new roof on our single-story home in South Tampa — about 2,400 sq ft, currently asphalt shingles. Old roof needs to come off, plus new ridge vent and drip edge. A few pipe boots look bad. Can you send me a price?</textarea>
+      <div class="row">
+        <button id="gen">Generate quote</button>
+        <button class="ghost" id="reset">Reset</button>
+      </div>
+      <div class="status" id="status">Ready. Price list: Harbor Roofing &amp; Exteriors (sample).</div>
+      <div class="list" id="listWrap">
+        <div style="font-weight:650;font-size:13px;margin-bottom:6px;">What it found</div>
+        <table id="found"></table>
+      </div>
+      <div class="note">This demo uses a fixed sample price list. In the real setup, it uses the business's own rates, logo, terms and service area.</div>
+    </section>
+    <section class="card right">
+      <div class="quote-paper card" style="box-shadow:none;border:0;">
+        <div class="paper-head">
+          <div>
+            <div class="co">HARBOR ROOFING &amp; EXTERIORS</div>
+            <div class="small">1200 W Kennedy Blvd, Tampa, FL 33606<br>Phone (813) 555-0142 · Lic. #CCC1330999</div>
+          </div>
+          <div class="right"><b>QUOTE</b><br>#HR-2026-0142<br>Issued Dec 26, 2026</div>
+        </div>
+        <div class="quote-title">Roof Replacement Quote</div>
+        <div class="quote-for">Prepared for John M. · South Tampa, FL · Valid until January 25, 2027</div>
+        <table class="qtable" id="qtable">
+          <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+          <tbody id="qrows"></tbody>
+        </table>
+        <div class="totals">
+          <div class="line"><span>Subtotal</span><span id="sub">$0</span></div>
+          <div class="line"><span>Permit &amp; disposal</span><span id="permit">$650</span></div>
+          <div class="grand line"><span>Total</span><span id="total">$0</span></div>
+          <div class="pay">30% deposit: <span id="deposit">$0</span> · Balance on completion: <span id="balance">$0</span></div>
+        </div>
+        <div class="terms">
+          <b>Includes:</b> tear-off and disposal of existing roofing, ice and water underlayment at valleys, ridge vent, drip edge, new pipe boots, permits, and a clean job site.<br>
+          <b>Not included:</b> replacement of rotted roof decking, if found, at $85 per sheet. Final measurements will be confirmed on site before the deposit is taken.<br>
+          <b>Payment:</b> 30% deposit to schedule; balance on completion. Quote valid 30 days.
+        </div>
+        <div class="follow">
+          <span class="tag">Follow-up text (draft — edit before sending)</span>
+          Hi John, thanks for reaching out. I’ve attached a written quote for the full roof replacement at <b id="followTotal">$0</b>, including tear-off, materials, ridge vent, pipe boots and drip edge. It’s valid until January 25. Let me know if you’d like to schedule a measurement visit.
+        </div>
+        <div class="stamp">DRAFT — owner reviews and approves before it goes to the customer</div>
+        <div class="note">Demo only. Company name, customer, prices and quote number are fictional samples.</div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+const items = [
+  { desc: "Tear-off & disposal of existing shingles", detail: "24 squares × $85", amount: 2040 },
+  { desc: "Architectural asphalt shingles (30-year)", detail: "24 squares × $395", amount: 9480 },
+  { desc: "Ridge vent", detail: "40 LF × $22", amount: 880 },
+  { desc: "Drip edge", detail: "110 LF × $6", amount: 660 },
+  { desc: "Replace 4 pipe boots", detail: "4 × $65", amount: 260 },
+  { desc: "Ice & water underlayment at valleys", detail: "3 rolls × $140", amount: 420 }
+];
+const money = n => '$' + n.toLocaleString('en-US');
+function render() {
+  const found = document.getElementById('found');
+  found.innerHTML = items.map(i => `<tr><td>${i.desc}<br><small>${i.detail}</small></td><td>${money(i.amount)}</td></tr>`).join('');
+  const q = document.getElementById('qrows');
+  q.innerHTML = items.map(i => `<tr><td>${i.desc}<small>${i.detail}</small></td><td class="num">${money(i.amount)}</td></tr>`).join('');
+  const sub = items.reduce((a,b)=>a+b.amount,0);
+  const total = sub + 650;
+  document.getElementById('sub').textContent = money(sub);
+  document.getElementById('total').textContent = money(total);
+  document.getElementById('followTotal').textContent = money(total);
+  const dep = Math.round(total*0.3);
+  document.getElementById('deposit').textContent = money(dep);
+  document.getElementById('balance').textContent = money(total-dep);
+}
+document.getElementById('gen').onclick = async () => {
+  const s = document.getElementById('status');
+  s.textContent = 'Reading inquiry…';
+  await new Promise(r=>setTimeout(r,500));
+  s.textContent = '✓ Parsed 6 line items — matched to the Harbor Roofing price list in 0.8s';
+  document.getElementById('qtable').style.opacity = .35;
+  await new Promise(r=>setTimeout(r,450));
+  render();
+  document.getElementById('qtable').style.opacity = 1;
+  document.getElementById('status').textContent = '✓ Quote draft ready — 6 line items · 30-second demo timing simulated';
+};
+document.getElementById('reset').onclick = () => {
+  document.getElementById('inquiry').value = document.getElementById('inquiry').defaultValue;
+  document.getElementById('status').textContent = 'Reset. Ready.';
+  document.getElementById('qtable').style.opacity = 1;
+  render();
+};
+render();
+</script>
+</body>
+</html>
